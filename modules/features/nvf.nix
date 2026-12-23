@@ -1,15 +1,6 @@
-{
-  self,
-  inputs,
-  ...
-}: {
-  flake.nixosModules.nvf = {
-    config,
-    pkgs,
-    lib,
-    ...
-  }: {
-    imports = [inputs.nvf.nixosModules.default];
+{ inputs, ... }: {
+  flake.nixosModules.nvf = { pkgs, ... }: {
+    imports = [ inputs.nvf.nixosModules.default ];
 
     programs.nvf = {
       enable = true;
@@ -75,7 +66,7 @@
             extensions = [
               {
                 name = "fzf";
-                packages = [pkgs.vimPlugins.telescope-fzf-native-nvim];
+                packages = [ pkgs.vimPlugins.telescope-fzf-native-nvim ];
                 setup.fzf.fuzzy = true;
               }
             ];

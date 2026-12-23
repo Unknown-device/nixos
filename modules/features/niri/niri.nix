@@ -1,11 +1,7 @@
+{ inputs, self, ... }:
 
-{
-  inputs,
-  self,
-  ...
-}:
-{
-  flake.wrapperModules.niri =
+let
+  niriModule =
     {
       config,
       lib,
@@ -27,8 +23,7 @@
 
         settings =
           let
-            noctaliaExe =
-              lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.noctalia;
+            noctaliaExe = lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.noctalia;
           in
           {
             prefer-no-csd = true;
@@ -101,8 +96,7 @@
 
             hotkey-overlay.skip-at-startup = true;
 
-            screenshot-path =
-              "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
+            screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
 
             window-rules = [
               {
@@ -160,8 +154,7 @@
 
               "Mod+Shift+Slash" = _: {
                 props.allow-when-locked = true;
-                content.spawn-sh =
-                  "dbus-send --print-reply --dest=org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player.PlayPause";
+                content.spawn-sh = "dbus-send --print-reply --dest=org.mpris.MediaPlayer2.spotify /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player.PlayPause";
               };
 
               "Mod+Up" = _: {
@@ -246,46 +239,35 @@
 
               "Mod+Shift+E".quit = { };
 
-              "Mod+Space".spawn-sh =
-                "${noctaliaExe} msg panel-toggle launcher";
+              "Mod+Space".spawn-sh = "${noctaliaExe} msg panel-toggle launcher";
 
-              "Mod+S".spawn-sh =
-                "${noctaliaExe} ipc call sessionMenu toggle";
+              "Mod+S".spawn-sh = "${noctaliaExe} ipc call sessionMenu toggle";
 
-              "Mod+Comma".spawn-sh =
-                "${noctaliaExe} ipc call settings toggle";
+              "Mod+Comma".spawn-sh = "${noctaliaExe} ipc call settings toggle";
 
-              "Mod+V".spawn-sh =
-                "${noctaliaExe} msg panel-toggle clipboard";
+              "Mod+V".spawn-sh = "${noctaliaExe} msg panel-toggle clipboard";
 
-              "Mod+C".spawn-sh =
-                "${noctaliaExe} ipc call launcher calculator";
+              "Mod+C".spawn-sh = "${noctaliaExe} ipc call launcher calculator";
 
-              "Mod+Alt+L".spawn-sh =
-                "${noctaliaExe} ipc call lockScreen lock";
+              "Mod+Alt+L".spawn-sh = "${noctaliaExe} ipc call lockScreen lock";
 
               "Mod+W".spawn = "firefox";
               "Mod+E".spawn = "nemo";
 
-              "Mod+T".spawn-sh =
-                "${noctaliaExe} ipc call plugin:todo togglePanel";
+              "Mod+T".spawn-sh = "${noctaliaExe} ipc call plugin:todo togglePanel";
 
               "Mod+Shift+P".power-off-monitors = { };
             };
           };
       };
     };
+in
+{
+  perSystem = { pkgs, ... }: {
+    packages.niri = inputs.wrapper-modules.wrappers.niri.wrap {
+      inherit pkgs;
 
-  perSystem =
-    { pkgs, ... }:
-    {
-      packages.niri = inputs.wrapper-modules.wrappers.niri.wrap {
-        inherit pkgs;
-
-        imports = [
-          self.wrapperModules.niri
-        ];
-      };
+      imports = [ niriModule ];
     };
+  };
 }
-
