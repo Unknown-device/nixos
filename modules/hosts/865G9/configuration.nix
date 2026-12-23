@@ -9,6 +9,7 @@
       imports = [
         self.nixosModules."865g9-hardware"
         self.nixosModules.host-common
+        self.nixosModules.gaming
       ];
 
       hardware.graphics = {
@@ -34,7 +35,6 @@
 
       users.users.${config.preferences.user.name}.packages = with pkgs; [
         vim
-        prismlauncher
         easyeda2kicad
         kicad
         legcord
